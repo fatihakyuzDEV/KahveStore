@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brew | Taze Kavrulmuş Kahve</title>
+<meta name="claude:search" content="Kahve markası için tek ekranlık hero sayfası. İmleci takip eden bir kahve kupası, etrafında süzülen kahve çekirdekleri ve yükselen buhar kabarcıkları var. Espresso, Latte, Cappuccino ve Mocha kartlarına tıklayınca arka plan rengi değişir ve kupa döner. Koyu, sıcak kahve tonlu bir ürün tanıtım sayfası.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Inter:wght@400;500&family=Manrope:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<style>
+:root{--text-color:#fff;--muted-color:rgba(255,255,255,.7);--glass-bg:rgba(255,255,255,.05);--glass-border:rgba(255,255,255,.1);--font-main:'Inter',sans-serif;--font-heading:'Pacifico',cursive;--bg-inner:#8a5a34;--bg-mid:#4a2c17;--bg-outer:#140b05;color-scheme:dark}
+*{margin:0;padding:0;box-sizing:border-box}
+html{height:100%}
+body{background:#140b05;background:radial-gradient(circle at center,var(--bg-inner) 0%,var(--bg-mid) 50%,var(--bg-outer) 100%);color:var(--text-color);font-family:var(--font-main);overflow:hidden;height:100%;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#bubbles-container{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bubble{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.7),rgba(255,255,255,.15) 60%,transparent 70%);border:1px solid rgba(255,255,255,.25)}
+@keyframes floatUp{0%{transform:translateY(0) translateX(0) rotate(0);opacity:0}10%{opacity:.4}90%{opacity:.4}100%{transform:translateY(-110vh) translateX(30px) rotate(360deg);opacity:0}}
+.header{display:flex;justify-content:space-between;align-items:center;padding:2rem 4%;position:fixed;top:env(safe-area-inset-top,0px);width:100%;z-index:100}
+.logo{display:flex;align-items:center;gap:.5rem;font-weight:700;font-size:1.2rem;font-family:var(--font-heading)}
+.nav{display:flex;gap:.5rem;padding:.4rem;border-radius:100px;position:relative;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);box-shadow:0 8px 32px rgba(0,0,0,.1),inset 0 0 0 1px rgba(255,255,255,.1);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.nav-item{font-family:'Manrope',sans-serif;color:var(--muted-color);text-decoration:none;font-size:.85rem;font-weight:500;padding:.5rem 1.2rem;border-radius:100px;transition:all .3s}
+.nav-item:hover,.nav-item.active{background:#fbcfe8;color:#011d17}
+.contact-btn{background:rgba(0,0,0,.5);color:#fff;border:none;padding:.9rem 2rem;border-radius:100px;font-weight:600;font-size:.85rem;cursor:pointer;transition:all .3s}
+.contact-btn:hover{background:rgba(0,0,0,.7);transform:translateY(-2px)}
+.hero{height:100%;display:flex;align-items:center;justify-content:center;padding:0 4%;padding-top:5rem}
+.hero-content{display:flex;justify-content:space-between;align-items:stretch;width:100%;height:100%;position:relative}
+.main-title,.side-title{font-family:var(--font-heading);font-size:clamp(4rem,8vw,9.5rem);line-height:1.05;font-weight:400;white-space:nowrap;color:#fff}
+.hero-left{display:flex;flex-direction:column;height:100%;padding:6rem 0;gap:2rem;z-index:100}
+.description{color:var(--muted-color);font-size:1.1rem;line-height:1.6;max-width:400px}
+.primary-btn{display:flex;align-items:center;gap:1.5rem;background:rgba(0,0,0,.5);color:#fff;border:none;padding:.4rem .4rem .4rem 1.5rem;border-radius:100px;font-weight:700;cursor:pointer;width:fit-content;transition:all .3s}
+.primary-btn:hover{background:rgba(0,0,0,.7);transform:translateY(-3px)}
+.plus-icon{background:#fbcfe8;color:#011d17;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:1.4rem;font-weight:900;line-height:1;padding-bottom:2px}
+.award-badge{display:flex;align-items:center;gap:1rem;margin-top:auto}
+.award-icon{width:48px;height:48px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:12px;display:flex;align-items:center;justify-content:center}
+.award-text{display:flex;flex-direction:column}
+.award-title{font-size:.7rem;letter-spacing:.1em;color:var(--muted-color)}
+.award-subtitle{font-size:.85rem;font-weight:600}
+.leaves-container,.berries-container,.berries-container-bg{position:absolute;inset:0;pointer-events:none;transition:transform .1s ease-out}
+.leaves-container{z-index:-1}.berries-container{z-index:110}.berries-container-bg{z-index:0}
+.leaf{position:absolute;width:60px;height:60px;pointer-events:none;filter:drop-shadow(0 5px 15px rgba(0,0,0,.2))}
+.l1{top:10%;left:15%}.l2{top:40%;left:80%;width:140px;height:140px;opacity:.4}.l3{top:70%;left:75%;width:80px;height:80px}.l4{top:85%;left:20%;width:120px;height:120px;opacity:.3}
+.berry{position:absolute;width:120px;height:120px;filter:drop-shadow(0 10px 20px rgba(0,0,0,.3))}
+.b1{top:25%;left:30%;width:220px;height:220px}.b2{top:60%;left:42%;width:100px;height:100px}.b3{top:30%;left:62%;width:250px;height:250px}.b4{top:15%;left:48%;width:140px;height:140px}.b5{top:75%;left:20%;width:120px;height:120px}.b6{top:45%;left:75%;width:180px;height:180px}
+.b7{top:15%;left:40%;width:80px;height:80px;opacity:.7}.b8{top:50%;left:55%;width:70px;height:70px;opacity:.6}.b9{top:80%;left:35%;width:75px;height:75px;opacity:.7}
+.hero-center{display:flex;justify-content:center;align-items:center;position:absolute;inset:0;z-index:1;opacity:0;animation:fadeIn 1.5s ease-out .3s forwards,float 6s ease-in-out infinite;pointer-events:none;background:radial-gradient(circle at center,rgba(251,207,168,.1) 0%,transparent 70%)}
+@keyframes fadeIn{to{opacity:1}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+#cup{height:72vh;max-height:760px;will-change:transform,filter}
+#cup svg{height:100%;width:auto;display:block;filter:drop-shadow(0 30px 40px rgba(0,0,0,.45))}
+.hero-right{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;text-align:right;height:100%;padding:6rem 0;z-index:100;width:450px;pointer-events:none}
+.product-carousel{display:flex;flex-direction:column;gap:1.5rem;align-items:flex-end;pointer-events:auto}
+.carousel-cards{display:flex;gap:1rem}
+.card{background:var(--glass-bg);border:1px solid var(--glass-border);padding:1rem;padding-top:5rem;border-radius:28px;display:flex;flex-direction:column;align-items:center;gap:1.5rem;cursor:pointer;transition:all .4s cubic-bezier(.175,.885,.32,1.275);width:135px;position:relative;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-align:center}
+.card:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.4)}
+.card.active{border-color:#fbcfe8}
+.ci{width:100px;margin-top:-8rem;filter:drop-shadow(0 20px 35px rgba(0,0,0,.5));transition:transform .5s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.ci svg{display:block;width:100%;height:auto}
+.card:hover .ci{transform:translateY(-30px) rotate(-12deg) scale(1.15)}
+.card-info{display:flex;flex-direction:column;font-size:.7rem;width:100%}
+.card-info span:first-child{font-weight:600}.card-info span:last-child{color:var(--muted-color)}
+.carousel-nav{display:flex;gap:1rem}
+.nav-arrow{background:var(--glass-bg);border:1px solid var(--glass-border);color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .3s}
+.nav-arrow:hover{background:rgba(255,255,255,.1)}
+.side-title{align-self:flex-end;text-align:right}
+@media(max-width:1200px){#cup{height:55vh}.hero-content{padding-top:8rem}.main-title,.side-title{font-size:4rem}.hero-right{align-items:center;text-align:center}.side-title{align-self:center}.nav{display:none}}
+</style>
+</head>
+<body>
+<div id="bubbles-container"></div>
+<header class="header">
+  <div class="logo">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9zM17 10h1.5a2.5 2.5 0 0 1 0 5H17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 3c-1 1.5 1 2.5 0 4M12 3c-1 1.5 1 2.5 0 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <span>Brew</span>
+  </div>
+  <nav class="nav">
+    <a href="#" class="nav-item active">Ana Sayfa</a><a href="#" class="nav-item">Çekirdekler</a><a href="#" class="nav-item">Tatlar</a><a href="#" class="nav-item">Çevre</a><a href="#" class="nav-item">Yorumlar</a>
+  </nav>
+  <button class="contact-btn">İletişim</button>
+</header>
+<main class="hero">
+  <div class="hero-content">
+    <div class="leaves-container">
+      <svg class="leaf l1" viewBox="0 0 64 64"><use href="#leafsym"/></svg>
+      <svg class="leaf l2" viewBox="0 0 64 64"><use href="#leafsym"/></svg>
+      <svg class="leaf l3" viewBox="0 0 64 64"><use href="#leafsym"/></svg>
+      <svg class="leaf l4" viewBox="0 0 64 64"><use href="#leafsym"/></svg>
+    </div>
+    <div class="hero-left">
+      <h1 class="main-title">Taze<br>Kavrum</h1>
+      <p class="description">Çekirdeğin en saf halini keşfedin.<br>Her yudumda taze kavrulmuş aroma —<br>hepsi tek bir fincanda.</p>
+      <div class="cta-group"><button class="primary-btn">Sipariş Ver<span class="plus-icon">+</span></button></div>
+      <div class="award-badge">
+        <div class="award-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 15L15 18L19 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 10L12 15L17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="award-text"><span class="award-title">TASARIM ÖDÜLLERİ</span><span class="award-subtitle">PREMİUM KAHVE 2026</span></div>
+      </div>
+    </div>
+    <div class="berries-container-bg">
+      <img class="berry b7" alt=""><img class="berry b8" alt=""><img class="berry b9" alt="">
+    </div>
+    <div class="hero-center"><div id="cup"></div></div>
+    <div class="berries-container">
+      <img class="berry b1" alt=""><img class="berry b2" alt=""><img class="berry b3" alt=""><img class="berry b4" alt=""><img class="berry b5" alt=""><img class="berry b6" alt="">
+    </div>
+    <div class="hero-right">
+      <div class="product-carousel">
+        <div class="carousel-cards" id="cards"></div>
+        <div class="carousel-nav"><button class="nav-arrow" id="prev">←</button><button class="nav-arrow" id="next">→</button></div>
+      </div>
+      <h2 class="side-title">Tam<br>Kıvamında</h2>
+    </div>
+  </div>
+</main>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs><symbol id="leafsym" viewBox="0 0 64 64"><path d="M8 56C8 26 28 6 58 6c0 30-20 50-50 50z" fill="#2f7d4f"/><path d="M8 56L50 14M24 42l0-12M32 34l0-12M18 48l-8-2" stroke="#9be3b0" stroke-width="2" stroke-linecap="round" fill="none"/></symbol></defs></svg>
+<script>
+const TYPES=[
+{id:'espresso',name:'Espresso',price:'₺85',inner:'#8a4b22',mid:'#3d2210',outer:'#120a05',cup:'#2b1a10',sleeve:'#fbcfe8',lid:'#1a0f08',bean:'#2a160a'},
+{id:'latte',name:'Latte',price:'₺110',inner:'#c9965f',mid:'#6b4529',outer:'#1c1109',cup:'#f3e3cf',sleeve:'#8a5a34',lid:'#5b3a22',bean:'#6b3d1c'},
+{id:'cappuccino',name:'Cappuccino',price:'₺105',inner:'#a8683d',mid:'#573018',outer:'#190d06',cup:'#d9b48a',sleeve:'#fbcfe8',lid:'#3d2210',bean:'#4a2610'},
+{id:'mocha',name:'Mocha',price:'₺120',inner:'#8c4a45',mid:'#46211f',outer:'#150708',cup:'#4a2420',sleeve:'#f3d1bf',lid:'#2a1212',bean:'#3a1c14'}
+];
+function cupSVG(t){const dark=t.id==='espresso'||t.id==='mocha';const tc=t.sleeve==='#fbcfe8'?'#4a2610':'#fff';
+return `<svg viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg"><path d="M30 62L170 62L152 280Q150 290 140 290L60 290Q50 290 48 280Z" fill="${t.cup}"/><path d="M38 128L162 128L156 218L44 218Z" fill="${t.sleeve}"/><text x="100" y="170" text-anchor="middle" font-family="Pacifico,cursive" font-size="22" fill="${tc}">${t.name}</text><text x="100" y="198" text-anchor="middle" font-family="Manrope,sans-serif" font-size="9" letter-spacing="3" fill="${tc}" opacity=".8">BREW COFFEE</text><path d="M44 70L58 70L74 282L62 282Z" fill="#fff" opacity="${dark?.1:.35}"/><rect x="22" y="42" width="156" height="22" rx="9" fill="${t.lid}"/><rect x="46" y="26" width="108" height="18" rx="8" fill="${t.lid}"/><rect x="60" y="30" width="30" height="4" rx="2" fill="#fff" opacity=".25"/></svg>`}
+function beanURI(c){const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><g transform="rotate(35 30 30)"><ellipse cx="30" cy="30" rx="19" ry="27" fill="${c}"/><ellipse cx="25" cy="22" rx="5" ry="12" fill="#fff" opacity=".12"/><path d="M30 4C22 18 38 42 30 56" stroke="#000" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>`;return 'data:image/svg+xml,'+encodeURIComponent(s)}
+
+const cupEl=document.getElementById('cup'),berriesFG=document.querySelector('.berries-container'),berriesBG=document.querySelector('.berries-container-bg'),leavesBG=document.querySelector('.leaves-container'),allBerries=document.querySelectorAll('.berry'),cardsEl=document.getElementById('cards'),body=document.body;
+let isSwitching=false,switchSpin=0,sel=0,offset=0;
+
+function applyTheme(t){body.style.setProperty('--bg-inner',t.inner);body.style.setProperty('--bg-mid',t.mid);body.style.setProperty('--bg-outer',t.outer)}
+applyTheme(TYPES[0]);cupEl.innerHTML=cupSVG(TYPES[0]);allBerries.forEach(b=>b.src=beanURI(TYPES[0].bean));
+
+function renderCards(){cardsEl.innerHTML='';[0,1].forEach(k=>{const i=(offset+k)%TYPES.length,t=TYPES[i];const c=document.createElement('div');c.className='card'+(i===sel?' active':'');c.innerHTML=`<div class="ci">${cupSVG(t)}</div><div class="card-info"><span>${t.name}</span><span>${t.price}</span></div>`;c.addEventListener('click',()=>{if(isSwitching||i===sel)return;sel=i;renderCards();switchType(t)});cardsEl.appendChild(c)})}
+renderCards();
+document.getElementById('prev').onclick=()=>{offset=(offset+TYPES.length-1)%TYPES.length;renderCards()};
+document.getElementById('next').onclick=()=>{offset=(offset+1)%TYPES.length;renderCards()};
+
+function switchType(t){
+  isSwitching=true;
+  gsap.to(body,{'--bg-inner':t.inner,'--bg-mid':t.mid,'--bg-outer':t.outer,duration:1.5,ease:'power2.inOut'});
+  const o={val:0,blur:0};
+  gsap.to(o,{val:360,blur:15,duration:.6,ease:'power2.in',
+    onUpdate:()=>{switchSpin=o.val;cupEl.style.filter=`blur(${o.blur}px)`},
+    onComplete:()=>{
+      cupEl.innerHTML=cupSVG(t);
+      gsap.to(o,{val:720,blur:0,duration:1.5,ease:'back.out(0.7)',
+        onUpdate:()=>{switchSpin=o.val;cupEl.style.filter=`blur(${o.blur}px)`},
+        onComplete:()=>{switchSpin=0;cupEl.style.filter='none'}});
+    }});
+  let done=0;
+  allBerries.forEach(berry=>{
+    const cx=window.innerWidth/2-berry.offsetLeft-berry.offsetWidth/2,cy=window.innerHeight/2-berry.offsetTop-berry.offsetHeight/2;
+    const a=parseFloat(berry.dataset.angle)||0,bx=parseFloat(berry.dataset.baseX)||0,by=parseFloat(berry.dataset.baseY)||0;
+    const nx=(Math.random()-.5)*200,ny=(Math.random()-.5)*200;
+    gsap.set(berry,{rotation:a,x:bx,y:by});
+    gsap.timeline()
+    .to(berry,{x:cx,y:cy,rotation:a+45,scale:.1,opacity:0,duration:.5,ease:'power2.in',onComplete:()=>{berry.src=beanURI(t.bean)}})
+    .to(berry,{duration:.3})
+    .to(berry,{x:nx,y:ny,rotation:a+90,scale:1,opacity:1,duration:.9,ease:'back.out(1.5)',onComplete:()=>{
+      berry.dataset.angle=a+90;berry.dataset.baseX=nx;berry.dataset.baseY=ny;berry.dataset.rx=0;berry.dataset.ry=0;
+      if(++done===allBerries.length)isSwitching=false}});
+  });
+}
+
+allBerries.forEach(b=>{b.dataset.rx=0;b.dataset.ry=0;b.dataset.angle=Math.random()*360;b.dataset.baseX=0;b.dataset.baseY=0});
+let mouse={x:0,y:0,px:-999,py:-999},cur={x:0,y:0};
+window.addEventListener('mousemove',e=>{mouse.x=e.clientX/window.innerWidth-.5;mouse.y=e.clientY/window.innerHeight-.5;mouse.px=e.clientX;mouse.py=e.clientY});
+
+function animate(){
+  const time=Date.now()*.001;
+  cur.x+=(mouse.x-cur.x)*.05;cur.y+=(mouse.y-cur.y)*.05;
+  cupEl.style.transform=`perspective(1200px) rotate(12deg) rotateY(${cur.x*40+switchSpin}deg) rotateX(${-cur.y*20}deg)`;
+  berriesFG.style.transform=`translate(${cur.x*60}px,${cur.y*60}px)`;
+  berriesBG.style.transform=`translate(${cur.x*-30}px,${cur.y*-30}px)`;
+  leavesBG.style.transform=`translate(${cur.x*-15}px,${cur.y*-15}px)`;
+  if(!isSwitching){
+    allBerries.forEach((berry,i)=>{
+      const r=berry.getBoundingClientRect(),bx0=r.left+r.width/2,by0=r.top+r.height/2;
+      const dx=mouse.px-bx0,dy=mouse.py-by0,d=Math.sqrt(dx*dx+dy*dy);
+      let trx=0,try_=0,sm=1;
+      if(d<400){const f=(400-d)/400;trx=(dx/d)*f*-80;try_=(dy/d)*f*-80;sm=1+f*5}
+      let rx=parseFloat(berry.dataset.rx)||0,ry=parseFloat(berry.dataset.ry)||0,ang=parseFloat(berry.dataset.angle)||0,bx=parseFloat(berry.dataset.baseX)||0,by=parseFloat(berry.dataset.baseY)||0;
+      rx+=(trx-rx)*.1;ry+=(try_-ry)*.1;ang+=.2*sm;
+      berry.dataset.rx=rx;berry.dataset.ry=ry;berry.dataset.angle=ang;
+      const dur=[5,7,6,8,5.5,6.5,9,11,10][i%9],ph=(time+i*.7)*(Math.PI*2/dur);
+      berry.style.transform=`translate(${rx+bx}px,${ry+by+Math.sin(ph)*15}px) rotate(${ang+Math.cos(ph)*6}deg)`;
+    });
+  }
+  document.querySelectorAll('.leaf').forEach((leaf,i)=>{
+    const dur=10+i*2,ph=(time+i*1.2)*(Math.PI*2/dur);
+    leaf.style.transform=`translate(${Math.cos(ph*.5)*15}px,${Math.sin(ph)*20}px) rotate(${Math.sin(ph*.3)*15}deg)`;
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+const bc=document.getElementById('bubbles-container');
+setInterval(()=>{
+  const b=document.createElement('div');b.className='bubble';
+  const s=Math.random()*20+10;b.style.width=b.style.height=s+'px';
+  b.style.left=Math.random()*100+'%';b.style.bottom='-50px';b.style.opacity=Math.random()*.4+.2;
+  const d=Math.random()*6+4;b.style.animation=`floatUp ${d}s linear forwards`;
+  bc.appendChild(b);setTimeout(()=>b.remove(),d*1000);
+},400);
+</script>
+</body>
+</html>
